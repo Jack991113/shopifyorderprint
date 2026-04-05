@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shopify 自动订单打印台</title>
+    <link rel="stylesheet" href="/app.css?v=20260329-10" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <div class="brand-badge">SN</div>
+          <div>
+            <p class="eyebrow">Shopify Order Printer</p>
+            <h1>自动订单打印台</h1>
+            <p class="muted">新订单进入 Shopify 后台后自动抓取，并发给热敏打印机。</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title-row">
+            <h2>配置面板</h2>
+            <span class="subtle">支持直接保存</span>
+          </div>
+          <form id="configForm" class="config-form">
+            <label class="field">
+              <span>店铺域名</span>
+              <input id="configStoreDomain" name="storeDomain" type="text" placeholder="your-store.myshopify.com" />
+            </label>
+
+            <label class="field">
+              <span>打印店铺名</span>
+              <input id="configStoreDisplayName" name="storeDisplayName" type="text" placeholder="Your Store" />
+            </label>
+
+            <label class="field">
+              <span>打印机</span>
+              <select id="configPrinterName" name="printerName"></select>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>热敏纸尺寸</span>
+                <select id="configLabelSize" name="labelSize">
+                  <option value="30x40mm">30x40mm</option>
+                  <option value="40x30mm">40x30mm</option>
+                  <option value="100x100mm">100x100mm</option>
+                  <option value="100x150mm">100x150mm</option>
+                  <option value="150x100mm">150x100mm</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>基础字号</span>
+                <input id="configPrintFontSize" name="printFontSize" type="number" min="1" max="28" step="1" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span>行距</span>
+                <input id="configPrintLineSpacing" name="printLineSpacing" type="number" min="0" max="24" step="1" />
+              </label>
+
+              <label class="field">
+                <span>字间距</span>
+                <input id="configPrintLetterSpacing" name="printLetterSpacing" type="number" min="0" max="12" step="1" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span>字段留白</span>
+                <input id="configPrintFieldGap" name="printFieldGap" type="number" min="0" max="20" step="1" />
+              </label>
+
+              <label class="field">
+                <span>对齐方式</span>
+                <select id="configPrintAlignment" name="printAlignment">
+                  <option value="left">左对齐</option>
+                  <option value="center">居中</option>
+                  <option value="right">右对齐</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span>打印模板</span>
+                <select id="configPrintTemplate" name="printTemplate">
+                  <option value="classic">默认格式</option>
+                  <option value="table-ja">日文表格模板</option>
+                  <option value="table-ja-v2">日文表格模板 V2</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>轮询秒数</span>
+              <input id="configPollInterval" name="pollIntervalSeconds" type="number" min="5" step="1" />
+            </label>
+
+            <div class="helper-card">
+              <strong>热敏纸提示</strong>
+              <span id="labelSize">100x150mm</span>
+              <p>打印高度仍然跟随内容、行距和字号变化，不会强制拉伸；“铺满”只针对横向可打印宽度。</p>
+            </div>
+
+            <label class="field">
+              <span>Admin API Token</span>
+              <input id="configAdminApiToken" name="adminApiToken" type="password" placeholder="shpat_... / atkn_..." />
+            </label>
+
+            <label class="field">
+              <span>App Client ID</span>
+              <input id="configAppClientId" name="appClientId" type="text" placeholder="你的 app client id" />
+            </label>
+
+            <label class="field">
+              <span>App Client Secret</span>
+              <input id="configAppClientSecret" name="appClientSecret" type="password" placeholder="你的 app client secret" />
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>API Version</span>
+                <input id="configApiVersion" name="apiVersion" type="text" placeholder="2025-10" />
+              </label>
+
+              <label class="field">
+                <span>首次启动策略</span>
+                <select id="configInitialSyncMode" name="initialSyncMode">
+                  <option value="skip-existing">跳过历史订单，只打印后续新单</option>
+                  <option value="print-recent">包含近期订单</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="switch-grid">
+              <label class="toggle">
+                <input id="configDryRun" name="dryRun" type="checkbox" />
+                <span>Dry Run</span>
+              </label>
+              <label class="toggle">
+                <input id="configSavePrintJobs" name="savePrintJobs" type="checkbox" />
+                <span>保存打印文件</span>
+              </label>
+              <label class="toggle">
+                <input id="configIgnoreTestOrders" name="ignoreTestOrders" type="checkbox" />
+                <span>忽略测试订单</span>
+              </label>
+            </div>
+
+            <div class="panel-divider"></div>
+
+            <div class="panel-title-row compact">
+              <h2>打印字段开关</h2>
+              <span class="subtle">勾选才会打印</span>
+            </div>
+            <div class="print-settings-grid">
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeStoreName" type="checkbox" />
+                  <span>店铺名</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderStoreName" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontStoreName" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeOrderNumber" type="checkbox" />
+                  <span>订单号</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderOrderNumber" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontOrderNumber" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeOrderTime" type="checkbox" />
+                  <span>下单时间</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderOrderTime" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontOrderTime" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeAmount" type="checkbox" />
+                  <span>金额</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderAmount" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontAmount" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludePaymentMethod" type="checkbox" />
+                  <span>支付方式</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderPaymentMethod" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontPaymentMethod" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeProductInfo" type="checkbox" />
+                  <span>商品信息与规格</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderProductInfo" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontProductInfo" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeRecipientInfo" type="checkbox" />
+                  <span>收件人信息</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderRecipientInfo" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontRecipientInfo" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+
+              <div class="print-setting-card">
+                <label class="toggle inline">
+                  <input id="printIncludeCustomerNote" type="checkbox" />
+                  <span>客户备注</span>
+                </label>
+                <label class="field small">
+                  <span>顺序</span>
+                  <input id="printOrderCustomerNote" type="number" min="1" step="1" />
+                </label>
+                <label class="field small">
+                  <span>字号</span>
+                  <input id="printFontCustomerNote" type="number" min="1" max="48" step="1" />
+                </label>
+              </div>
+            </div>
+
+            <button class="action-button primary" type="submit">保存配置</button>
+            <p id="configMessage" class="muted action-message">保存后立即应用到当前服务。</p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title-row">
+            <h2>服务状态</h2>
+            <span id="phaseBadge" class="phase-badge">加载中</span>
+          </div>
+          <dl class="info-grid">
+            <div>
+              <dt>店铺</dt>
+              <dd id="storeDomain">-</dd>
+            </div>
+            <div>
+              <dt>打印机</dt>
+              <dd id="printerName">-</dd>
+            </div>
+            <div>
+              <dt>认证方式</dt>
+              <dd id="tokenSource">-</dd>
+            </div>
+            <div>
+              <dt>轮询频率</dt>
+              <dd id="pollInterval">-</dd>
+            </div>
+            <div>
+              <dt>基础字号</dt>
+              <dd id="printFontSize">-</dd>
+            </div>
+            <div>
+              <dt>行距</dt>
+              <dd id="printLineSpacing">-</dd>
+            </div>
+            <div>
+              <dt>字间距</dt>
+              <dd id="printLetterSpacing">-</dd>
+            </div>
+            <div>
+              <dt>字段留白</dt>
+              <dd id="printFieldGap">-</dd>
+            </div>
+            <div>
+              <dt>打印模板</dt>
+              <dd id="printTemplate">-</dd>
+            </div>
+            <div>
+              <dt>对齐方式</dt>
+              <dd id="printAlignment">-</dd>
+            </div>
+            <div>
+              <dt>最后成功</dt>
+              <dd id="lastSuccessAt">-</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="panel">
+          <h2>快捷操作</h2>
+          <div class="action-stack">
+            <button class="action-button primary" data-action="poll-now">立即检查新订单</button>
+            <button class="action-button" data-action="test-print">测试打印</button>
+            <button class="action-button" data-action="refresh-printers">刷新打印机列表</button>
+          </div>
+          <p id="actionMessage" class="muted action-message">按钮执行结果会显示在这里。</p>
+        </div>
+
+        <div class="panel">
+          <h2>统计</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>轮询次数</span>
+              <strong id="pollCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>检测到新单</span>
+              <strong id="detectedCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>打印完成</span>
+              <strong id="printedCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>最近动作</span>
+              <strong id="lastAction">-</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">TikTok / YouTube 直播订单</p>
+            <h2>来单后自动打印，支付、规格、备注、收件信息一张看清</h2>
+            <p class="muted">这里不是独立站前台，而是本地打印控制台。它直接连接 Shopify 后台订单，适合常驻运行在连接热敏打印机的电脑上。</p>
+          </div>
+          <div class="hero-chip-row">
+            <div class="hero-chip">
+              <span>最后轮询</span>
+              <strong id="lastPollAt">-</strong>
+            </div>
+            <div class="hero-chip warning">
+              <span>最近错误</span>
+              <strong id="lastError">无</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid grid-2">
+          <div class="panel panel-large">
+            <div class="panel-title-row">
+              <h2>最近检测到的订单</h2>
+              <span class="subtle">每张卡都支持补充打印</span>
+            </div>
+            <div id="ordersList" class="list-card-wrap">
+              <p class="empty-state">正在读取订单...</p>
+            </div>
+          </div>
+
+          <div class="panel panel-large">
+            <div class="panel-title-row">
+              <h2>最近打印记录</h2>
+              <span id="lastPrintJobPath" class="subtle">-</span>
+            </div>
+            <div id="printsList" class="list-card-wrap">
+              <p class="empty-state">还没有打印记录。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title-row">
+            <h2>本机打印机</h2>
+            <span class="subtle">Windows 已识别设备</span>
+          </div>
+          <div id="printerList" class="printer-list">
+            <p class="empty-state">正在读取打印机列表...</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js?v=20260329-10"></script>
+  </body>
+</html>

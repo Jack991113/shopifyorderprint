@@ -1,0 +1,12 @@
+{
+  "name": "shopify-order-auto-printer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Shopify order auto-printer service with a configurable dashboard",
+  "type": "module",
+  "scripts": {
+    "start": "node ./src/index.js",
+    "status": "node ./src/index.js --status-only",
+    "test": "node --test ./tests/*.test.js"
+  }
+}
